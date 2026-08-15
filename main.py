@@ -9,14 +9,13 @@ with open("./data-result.json", "r") as f:
 
 
 def convertFromFormat1(jsonObject):
-    # location comes in as one slash-separated string, e.g.
-    # "japan/tokyo/keiyo-industrial-zone/daikibo-factory-meiyo/section-1"
+    
     locationParts = jsonObject["location"].split("/")
 
     result = {
         'deviceID': jsonObject['deviceID'],
         'deviceType': jsonObject['deviceType'],
-        'timestamp': jsonObject['timestamp'],  # already epoch ms, nothing to convert
+        'timestamp': jsonObject['timestamp'],  
         'location': {
             'country': locationParts[0],
             'city': locationParts[1],
@@ -33,7 +32,7 @@ def convertFromFormat1(jsonObject):
 
 
 def convertFromFormat2(jsonObject):
-    # timestamp here is an ISO 8601 string, need it in epoch ms to match format 1
+  
     parsedTime = datetime.datetime.strptime(jsonObject['timestamp'], '%Y-%m-%dT%H:%M:%S.%fZ')
     timestamp = round((parsedTime - datetime.datetime(1970, 1, 1)).total_seconds() * 1000)
 
@@ -48,13 +47,13 @@ def convertFromFormat2(jsonObject):
             'factory': jsonObject['factory'],
             'section': jsonObject['section']
         },
-        'data': jsonObject['data']  # already in the right shape, just reuse it
+        'data': jsonObject['data'] 
     }
     return result
 
 
 def main(jsonObject):
-    # format 2 nests everything under "device", format 1 doesn't - use that to tell them apart
+ 
     if jsonObject.get('device') is None:
         return convertFromFormat1(jsonObject)
     else:
@@ -64,7 +63,7 @@ def main(jsonObject):
 class TestSolution(unittest.TestCase):
 
     def test_sanity(self):
-        # just checking the expected result file itself is valid, round-trippable JSON
+        
         result = json.loads(json.dumps(jsonExpectedResult))
         self.assertEqual(result, jsonExpectedResult)
 
